@@ -29,6 +29,11 @@
 - **Decision:** Data quality audit (duplicates, nulls, impossible prices, zero volume, calendar alignment, extreme returns) is a mandatory gate before any feature or model uses a dataset. Script: backend/app/data/check_quality.py.
 - **Status:** Accepted
 
+## D-008 | 2026-12-19
+- **Decision:** All modelling uses daily log returns computed from adj_close. EDA findings recorded in docs/EDA_NOTES.md; figures in docs/figures/.
+- **Findings feed design:** fat tails -> no normal-distribution VaR; vol clustering -> dedicated volatility model; crisis correlation spikes -> regime model + concentration limits.
+- **Status:** Accepted
+
 ## Open questions
 - Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
 - News source; LLM provider; vector store; orchestrator (Prefect/Airflow/cron)
