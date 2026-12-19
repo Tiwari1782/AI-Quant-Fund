@@ -1,0 +1,25 @@
+## D-002 | 2026-12-19
+- **Decision:** Windows + PowerShell dev environment; folder layout follows the handoff scaffold (backend/app, mcp_servers, frontend).
+- **Status:** Accepted
+
+## D-003 | 2026-12-19
+- **Decision:** Stage 1 = collect and cache all raw data (point-in-time). Stage 2 = backtester and baselines first, then models in dependency order (volatility, regime, LightGBM, FinBERT, portfolio optimisation). Not "train everything first".
+- **Why:** Models can't be judged without the backtester; keeps an end-to-end slice early.
+- **Status:** Accepted
+
+## D-004 | 2026-12-19
+- **Decision:** Universe = 50 US large-cap stocks (NYSE + Nasdaq), daily bars from 2016-01-01, listed in configs/universe.yaml.
+- **Why:** Liquid, well-covered by filings/news, enough history for walk-forward testing.
+- **Known limitation:** Chosen with hindsight (survivorship/selection bias). Mitigations: sector diversity, include weak performers, robustness test on a second universe later; disclose in the paper.
+- **Status:** Accepted
+
+## D-005 | 2026-12-19
+- **Decision:** Hybrid compute. Data, EDA, backtester and classical models run locally; GPU models (FinBERT, deep nets, optional RL) train on Colab. Code in GitHub, data/models/MLflow logs on Google Drive.
+- **Why:** Free GPU for the heavy models; CPU models don't need it; keeps runs reproducible.
+- **Risks:** Session timeouts (checkpoint to Drive), Drive latency (use large Parquet files).
+- **Status:** Accepted
+
+
+## Open questions
+- Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
+- News source; LLM provider; vector store; orchestrator (Prefect/Airflow/cron)

@@ -1,0 +1,8 @@
+pandas
+numpy
+pyarrow
+duckdb
+yfinance
+pyyaml
+matplotlib
+jupyter
