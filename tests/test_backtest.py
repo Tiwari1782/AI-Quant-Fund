@@ -38,3 +38,9 @@ def test_splits_are_chronological_and_embargoed():
         assert tr[-1] + 10 < te[0]                         # gap between train and test
     for (_, te1), (_, te2) in zip(splits, splits[1:]):
         assert te1[-1] < te2[0]                            # test blocks never overlap
+
+
+def test_last_partial_fold_keeps_recent_days():
+    splits = walk_forward_splits(2050, min_train=500, test_len=100, embargo=10)
+    assert splits[-1][1][-1] == 2049         # the very last day is covered
+    assert len(splits[-1][1]) == 50

@@ -7,3 +7,6 @@ pyyaml
 matplotlib
 jupyter
 pytest
+scikit-learn
+scipy
+lightgbm

@@ -53,6 +53,19 @@
 - **Decision:** Walk-forward = expanding window, min 3 years train, 6-month test blocks, 10-day embargo (label horizon 5d + 1d delay + margin). All ML models must use backend/app/backtest/splits.py.
 - **Status:** Accepted
 
+## D-013 | 2026-12-19
+- **Decision:** Walk-forward keeps a shorter final fold so the most recent days are never dropped. The window after the chosen LLM's training cutoff is reserved as the "post-cutoff holdout" for agent evaluation (cutoff date to be recorded once the LLM is chosen).
+- **Limitation:** The post-cutoff window is only ~5-6 months, so statistical power is low; report with confidence intervals. It grows as the system keeps paper trading forward (live out-of-sample).
+- **Status:** Accepted
+
+## D-014 | 2026-12-19
+- **Decision:** Raw data is immutable. Known vendor issues are listed here and handled in a documented cleaning step.
+- **Known issue:** BRK-B volume on 2021-03-16 and 2021-03-17 is ~1% of normal (suspected vendor glitch; prices to be confirmed normal).
+- **Status:** Open (cleaning rule pending)
+
+## Results log (see docs/RESULTS_LOG.md)
+- Baselines 2017-2026, 10 bps cost: EW buy-and-hold Sharpe 0.99, EW monthly 1.06, Momentum top-10 0.95. Differences are within noise (SE of Sharpe ~0.4 over 10 years).
+
 ## Open questions
 - Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
 - News source; LLM provider; vector store; orchestrator (Prefect/Airflow/cron)
