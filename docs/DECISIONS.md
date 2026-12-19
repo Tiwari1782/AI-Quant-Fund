@@ -43,6 +43,16 @@
 - **Decision:** Every feature function must pass the truncation test (tests/test_no_lookahead.py) before it is used in a model. New features are added to compute_features() only.
 - **Status:** Accepted
 
+## D-011 | 2026-12-19
+- **Decision:** Single backtester (backend/app/backtest/engine.py) scores every strategy: 1-day execution delay, 10 bps default total cost (5 commission/spread + 5 slippage) on turnover, weight drift tracked, Sharpe with 0% risk-free rate. Cost sensitivity (0-50 bps) reported for every strategy.
+- **Why:** Fair, identical judging for baselines, ML models and agents.
+- **Limitations:** Constant cost assumption (no market-impact model); no short selling or leverage; SPY and 60/40 baselines pending ETF data.
+- **Status:** Accepted
+
+## D-012 | 2026-12-19
+- **Decision:** Walk-forward = expanding window, min 3 years train, 6-month test blocks, 10-day embargo (label horizon 5d + 1d delay + margin). All ML models must use backend/app/backtest/splits.py.
+- **Status:** Accepted
+
 ## Open questions
 - Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
 - News source; LLM provider; vector store; orchestrator (Prefect/Airflow/cron)
