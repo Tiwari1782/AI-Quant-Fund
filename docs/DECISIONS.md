@@ -34,6 +34,15 @@
 - **Findings feed design:** fat tails -> no normal-distribution VaR; vol clustering -> dedicated volatility model; crisis correlation spikes -> regime model + concentration limits.
 - **Status:** Accepted
 
+## D-009 | 2026-12-19
+- **Decision:** Timing convention: a row at date t holds only information known at the close of t. Decisions are made after the close of t and executed at the close of t+1 (one-day delay). Targets: fwd_ret_1d = log(P[t+2]/P[t+1]), fwd_ret_5d = log(P[t+6]/P[t+1]).
+- **Why:** Prevents same-bar lookahead; conservative and realistic for daily bars.
+- **Status:** Accepted
+
+## D-010 | 2026-12-19
+- **Decision:** Every feature function must pass the truncation test (tests/test_no_lookahead.py) before it is used in a model. New features are added to compute_features() only.
+- **Status:** Accepted
+
 ## Open questions
 - Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
 - News source; LLM provider; vector store; orchestrator (Prefect/Airflow/cron)

@@ -6,3 +6,4 @@ yfinance
 pyyaml
 matplotlib
 jupyter
+pytest
