@@ -25,6 +25,10 @@
 - **Limitation:** yfinance is unofficial and may revise history; we keep timestamped snapshots.
 - **Status:** Accepted
 
+## D-007 | 2026-12-19
+- **Decision:** Data quality audit (duplicates, nulls, impossible prices, zero volume, calendar alignment, extreme returns) is a mandatory gate before any feature or model uses a dataset. Script: backend/app/data/check_quality.py.
+- **Status:** Accepted
+
 ## Open questions
 - Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
 - News source; LLM provider; vector store; orchestrator (Prefect/Airflow/cron)
