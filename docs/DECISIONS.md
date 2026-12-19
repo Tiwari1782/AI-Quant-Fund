@@ -19,6 +19,11 @@
 - **Risks:** Session timeouts (checkpoint to Drive), Drive latency (use large Parquet files).
 - **Status:** Accepted
 
+## D-006 | 2026-12-19
+- **Decision:** Store raw daily OHLCV as a single long-format Parquet (data/raw/prices_daily.parquet) with both close and adj_close plus a downloaded_at timestamp. Returns are always computed from adj_close.
+- **Why:** Avoids fake split crashes; keeps lineage for reproducibility.
+- **Limitation:** yfinance is unofficial and may revise history; we keep timestamped snapshots.
+- **Status:** Accepted
 
 ## Open questions
 - Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
