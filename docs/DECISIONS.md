@@ -91,6 +91,13 @@
 - **Limitations:** long-only, no leverage; equal-weight portfolio vol used as the targeting proxy (no covariance model yet); all strategies start in cash until first month-end.
 - **Status:** Accepted
 
+## D-021 | 2026-12-20
+- **Result (risk_sizing / sizing_v1, MLflow):** 2020-01-06 -> 2026-11-17, 10 bps. EW monthly: Sharpe 0.97, MaxDD -33.1%. InvVol (naive/HAR/GBM): Sharpe 0.91/0.94/0.95, MaxDD ~-31..-32% (no benefit; underweights high-vol winners in a hindsight universe). EW + 15% vol target: Sharpe 1.03, MaxDD -23.1%, CAGR 14.9% vs 18.6%.
+- **Fold-1 vol check:** mean target 0.513 vs HAR 0.384 / GBM 0.362 (under-prediction after calm training years); EWMA 0.504 tracks.
+- **Decision:** the risk layer will use portfolio vol targeting (cap 1.0) as an exposure scaler; no inverse-vol weighting by default. Vol targeting is framed as a risk tool (drawdown/vol reduction), not alpha. Sharpe differences are within noise.
+- **Limitations:** cash earns 0% (to fix with FRED rates); single dominant crash (2020); whipsaw cost in 2020 and 2025 (slow re-entry).
+- **Status:** Accepted (trial count: 3 runs)
+
 
 ## Open questions
 - Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
