@@ -57,3 +57,25 @@ def asof(facts, ticker, concept, date, period="FY"):
     if f.empty:
         return None
     return f.sort_values(["end", "prio", "filed"], ascending=[True, False, True]).iloc[-1]
+
+
+SINGLE_DEFINITION = ["equity", "net_income"]   # tags differ in meaning; never mix them within a company (D-030)
+
+
+def one_definition_per_company(facts, concepts=SINGLE_DEFINITION, since="2015-01-01"):
+    """Keep ONE tag per (ticker, concept): most annual period-ends since `since`, ties -> best priority.
+    Returns (filtered facts, {(ticker, concept): chosen tag}). Other concepts pass through unchanged."""
+    out = [facts[~facts["concept"].isin(concepts)]]
+    chosen = {}
+    for (t, c), g in facts[facts["concept"].isin(concepts)].groupby(["ticker", "concept"]):
+        ann = g[g["form"].str.startswith("10-K") & (g["end"] >= since) & g["period"].isin(["FY", "instant"])]
+        prios = g.groupby("tag")["prio"].min()
+        counts = ann.groupby("tag")["end"].nunique()
+        if counts.empty:
+            tag = prios.idxmin()
+        else:
+            rank = pd.DataFrame({"n": counts, "prio": prios.reindex(counts.index)})
+            tag = rank.sort_values(["n", "prio"], ascending=[False, True]).index[0]
+        chosen[(t, c)] = tag
+        out.append(g[g["tag"] == tag])
+    return pd.concat(out, ignore_index=True), chosen

@@ -74,3 +74,35 @@ def test_fallback_tags_map_to_the_concept():
 def test_preferred_tag_wins_over_fallback_for_same_period():
     df = facts_from_json("T", _obj({"NetIncomeLoss": 10.0, "ProfitLoss": 12.0}))
     assert asof(df, "T", "net_income", "2021-03-01")["val"] == 10.0
+
+
+from backend.app.data.pit_facts import one_definition_per_company
+
+
+def _frame(rows):
+    df = pd.DataFrame(rows, columns=COLUMNS)
+    for c in ["start", "end", "filed"]:
+        df[c] = pd.to_datetime(df[c])
+    df["period"] = "instant"
+    return df
+
+
+def _rows(tag, prio, concept, years):
+    return [("T", concept, tag, prio, None, f"{y}-12-31", 1.0, f"{y + 1}-02-15", "10-K", y, "FY", "a")
+            for y in years]
+
+
+def test_single_definition_keeps_the_best_covered_tag():
+    df = _frame(_rows("Parent", 0, "equity", range(2016, 2019)) + _rows("Total", 1, "equity", range(2016, 2026)))
+    out, chosen = one_definition_per_company(df)
+    assert chosen[("T", "equity")] == "Total"
+    assert set(out["tag"]) == {"Total"}
+
+
+def test_single_definition_tie_goes_to_priority_and_revenue_passes_through():
+    df = _frame(_rows("Parent", 0, "equity", range(2016, 2026)) + _rows("Total", 1, "equity", range(2016, 2026))
+                + _rows("Revenues", 0, "revenue", range(2016, 2019))
+                + _rows("RevenuesNetOfInterestExpense", 4, "revenue", range(2019, 2026)))
+    out, chosen = one_definition_per_company(df)
+    assert chosen[("T", "equity")] == "Parent"
+    assert set(out.loc[out["concept"] == "revenue", "tag"]) == {"Revenues", "RevenuesNetOfInterestExpense"}
