@@ -150,3 +150,15 @@
 - **Why:** period end is not availability; restatements and tag changes create hidden lookahead. Tested in tests/test_pit_facts.py.
 - **Limitations:** only 10-K/10-Q (and amendments) in USD or USD/share; Q4 standalone flows are not reported (derive as FY minus Q1-Q3 later); banks/insurers need concept-specific handling; our SEC User-Agent is set via environment variable, never committed.
 - **Status:** Accepted
+
+## D-029 | 2026-12-21 (WRITTEN BEFORE the tag fix)
+- **Honest coverage (coverage_check.py):** 36 of 50 tickers have revenue, net income, assets and equity for >= 8 annual period-ends since 2015. 14 do not. The first diagnostic could not see XOM (it has no matching rows, and a groupby only shows tickers that have rows).
+- **Tag decisions, by accounting meaning only (never by predictive value):**
+  - equity = StockholdersEquity, falling back to StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest (total equity).
+  - net_income = NetIncomeLoss, then NetIncomeLossAvailableToCommonStockholdersBasic (profit to common shareholders, used by CAT), then ProfitLoss (includes any non-controlling share, used by MA).
+  - revenue adds RevenuesNetOfInterestExpense (net revenue for GS and MS).
+  - Not required: operating income (banks, JNJ), total liabilities (T, VZ), diluted EPS (V). Leverage will use assets and total equity.
+- **Known caveats:** for banks "revenue" means net revenue after interest expense, so cross-company comparisons of revenue-based features must be done within sector or by rank. A company that switches tags (AVGO, QCOM equity) can mix definitions over time, so the difference between the two equity definitions is measured (diagnose_gaps.py) rather than assumed small.
+- **Open:** XOM has zero 10-K facts since 2015 and WFC has no usable total-revenue tag. Both need diagnosis before any fix.
+- **Prediction (to score):** after the tag fix, >= 46 of 50 tickers fully covered, with the remaining gaps limited to XOM, WFC and possibly AVGO net income.
+- **Status:** Pre-registered
