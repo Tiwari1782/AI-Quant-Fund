@@ -162,3 +162,11 @@
 - **Open:** XOM has zero 10-K facts since 2015 and WFC has no usable total-revenue tag. Both need diagnosis before any fix.
 - **Prediction (to score):** after the tag fix, >= 46 of 50 tickers fully covered, with the remaining gaps limited to XOM, WFC and possibly AVGO net income.
 - **Status:** Pre-registered
+
+## D-030 | 2026-12-21 (WRITTEN BEFORE the XOM and single-definition fixes)
+- **Scores D-029:** predicted >= 46 of 50 covered, got 49 of 50 (held, beaten); predicted gaps only in XOM/WFC/maybe AVGO, got only XOM (held). Tests: 23 passed. 83,512 facts.
+- **XOM finding:** the SEC ticker map now points XOM to ExxonMobil Holdings Corporation (CIK 2115436), whose file has only 10-Q/prospectus forms for period-ends 2024-12-31 to 2026-09-30. The long 10-K history should sit under the earlier registrant (CIK 34088, from my recollection, verified by the downloaded file). The raw XOM.json is kept untouched; the earlier registrant is stored beside it as XOM__CIK0000034088.json and the builder reads every file for a ticker.
+- **Equity finding:** 29 companies report both equity definitions; 17 differ by >2% in at least one year (real non-controlling interests, small denominators, tag switches). NKE (3,754% over 2 shared year-ends) looks like a data oddity and will be inspected.
+- **Decision (single definition):** for equity and net_income keep ONE tag per company for its whole history: most annual period-ends since 2015, ties go to the priority order. Revenue tags are renames of the same quantity and may chain, if the overlap check passes. Tag choice is by accounting meaning and coverage only, never by predictive value.
+- **Predictions (to score):** (P1) XOM fully covered after the fix (50 of 50). (P2) XOM FY2019 net income about +14 billion and FY2020 about -22 billion (public reporting, from my recollection). (P3) WFC Revenues and RevenuesNetOfInterestExpense agree within 1% on shared year-ends. (P4) Coverage stays 50 of 50 after the single-definition rule, and AVGO and QCOM switch to the total-equity tag.
+- **Status:** Pre-registered
