@@ -122,3 +122,17 @@
 - **Note:** fixes the limitation flagged in D-021; not a response to the regime results.
 - **Data source:** FRED direct download failed (HTTP 403, later a timeout) from this machine. Rates come from Yahoo ^IRX (13-week T-bill yield, annual %), recorded in the `source` column of data/raw/rf_dtb3.parquet. Same unit and use as FRED DTB3; limitation: not the official series, small definitional differences possible. Yearly averages look right (2021: 0.03, 2023: 5.05).
 - **Status:** Pre-registered
+
+## D-025 | 2026-12-20  (scores D-024)
+- **Result (cash_fix / cash_rerun_v1, window 2020-01-06 -> 2026-12-18):** pure T-bill CAGR 2.914% (wiring check passed). Excess Sharpe: VolTarget monthly 0.827, VolTarget weekly 0.808, EW monthly 0.804, Regime weekly 0.446. Max drawdown: EW -33.1%, VolTarget weekly -19.9%. Calmar: 0.694 / 0.645 / 0.548 / 0.353.
+- **Prediction scores:** (a) partial (largest gain was Regime weekly, +0.4 pts; vol-target +0.2 to +0.3), (b) held, (c) held.
+- **Conclusions:** the 0%-cash assumption mattered little for CAGR (0.2 to 0.4 pts); a 0% risk-free Sharpe overstated every strategy by ~0.15-0.20. Vol targeting is a drawdown tool: it costs ~4 pts of CAGR and its excess-Sharpe edge over equal-weight is ~0 (0.808 vs 0.804). Default risk scaler stays VolTarget weekly, framed as risk reduction, not alpha.
+- **Trial count:** 6 logged runs (one of them, cash_fix, is a measurement correction, not a model trial).
+- **Status:** Accepted
+
+## D-026 | 2026-12-20 (WRITTEN BEFORE RUNNING garch_vol)
+- **Design (fixed):** per stock and walk-forward fold, fit zero-mean GARCH(1,1) (normal QMLE) on TRAIN returns only; run the variance recursion forward with fixed parameters; forecast the average variance over days t+2..t+22 (same target, rows, folds and embargo as vol_v1). Compared on identical rows using QLIKE.
+- **H4:** GARCH has lower 2020 QLIKE than HAR (HAR 2020 = 1.673), because it reacts to shocks faster.
+- **H5:** over the full period GARCH QLIKE lands within +/-10% of HAR (0.415 to 0.507), i.e. HAR is not clearly beaten overall.
+- **Rule:** no settings changes after seeing results; variants count as new trials.
+- **Status:** Pre-registered
