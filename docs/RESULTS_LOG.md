@@ -98,3 +98,11 @@ Model/strategy runs logged in MLflow: gbm_v1, vol_v1, sizing_v1, hmm_v1, regime_
 - Direction is hard to forecast; volatility is not. Real value so far is in risk estimation, not stock picking.
 - Every "improvement" must be judged on drawdown, costs and uncertainty, not on a single Sharpe number.
 - Pre-registered hypotheses were not always right (H3 failed), and the log says so. That is what makes the positive findings believable.
+
+### 11. GARCH baseline garch_v1 (MLflow: vol_forecaster). Pre-registered as D-026, scored in D-027
+- Zero-mean GARCH(1,1) per stock and fold, fitted on training returns only; same rows, folds and embargo as vol_v1. 700 fits, 17 fallbacks. Median persistence 0.957 (shock half-life about 16 trading days).
+- QLIKE on identical 86,350 rows: naive 0.558, EWMA 0.489, HAR 0.461, GBM 0.516, GARCH 0.440.
+- By year, GARCH best in 2024, 2025, 2026; HAR best in 2021, 2022, 2023; naive best in 2020 (1.535 vs GARCH 1.561, HAR 1.673, GBM 2.045).
+- About 80% of GARCH's lead over HAR comes from 2020; fold-1 mean forecast 0.357 vs target 0.513, so GARCH under-predicted the Covid level as HAR did.
+- Hypotheses: H4 pass, H5 pass. Takeaway: GARCH and HAR are comparable; no model handles a regime it has not seen. Formal significance test (Diebold-Mariano, HAC) still to do.
+- Trial counter (supersedes the one above): 6 trials, 7 MLflow runs.

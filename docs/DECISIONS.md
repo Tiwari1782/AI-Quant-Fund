@@ -136,3 +136,11 @@
 - **H5:** over the full period GARCH QLIKE lands within +/-10% of HAR (0.415 to 0.507), i.e. HAR is not clearly beaten overall.
 - **Rule:** no settings changes after seeing results; variants count as new trials.
 - **Status:** Pre-registered
+
+## D-027 | 2026-12-20  (scores D-026)
+- **Result (vol_forecaster / garch_v1_h21):** same 86,350 out-of-sample rows. QLIKE: naive 0.558, EWMA 0.489, HAR 0.461, GBM 0.516, GARCH 0.440 (21% better than naive). 700 GARCH fits, 17 fallbacks; median alpha 0.107, beta 0.842, persistence 0.957.
+- **H4 pass** (2020: GARCH 1.561 vs HAR 1.673). **H5 pass** (GARCH 4.5% below HAR, inside +/-10%).
+- **Caveats:** about 80% of GARCH's lead over HAR comes from 2020; outside 2020 they are near-tied (no model wins every year). In 2020 all fitted models under-predicted (fold-1 mean target 0.513 vs GARCH 0.357, HAR 0.384, GBM 0.362); naive was best that year (1.535). The Mean_forecast_over_target column is not a clean bias measure (ratio of noisy numbers exceeds 1 by construction); use mean forecast vs mean target instead.
+- **Decision:** default vol forecast = HAR or GARCH (no clear winner; formal Diebold-Mariano/HAC test pending). A blend would be a new pre-registered trial.
+- **Trial count:** 6 trials (gbm_v1, vol_v1, sizing_v1, hmm_v1, regime_sizing_v1, garch_v1); 7 MLflow runs including the cash_fix measurement correction.
+- **Status:** Accepted
