@@ -2,19 +2,22 @@
 
 RULE (D-028): a fact is usable only on trading days STRICTLY AFTER its EDGAR `filed` date.
 Restatements: at each date we use the latest value that was already public.
+TAGS (D-029): chosen by accounting meaning only, in priority order; a lower-priority tag is a fallback.
 """
 import numpy as np
 import pandas as pd
 
 CONCEPTS = {   # our name -> XBRL us-gaap tags, in priority order
     "revenue": ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax",
-                "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"],
+                "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet",
+                "RevenuesNetOfInterestExpense"],
     "operating_income": ["OperatingIncomeLoss"],
-    "net_income": ["NetIncomeLoss"],
+    "net_income": ["NetIncomeLoss", "NetIncomeLossAvailableToCommonStockholdersBasic", "ProfitLoss"],
     "eps_diluted": ["EarningsPerShareDiluted"],
     "assets": ["Assets"],
     "liabilities": ["Liabilities"],
-    "equity": ["StockholdersEquity"],
+    "equity": ["StockholdersEquity",
+               "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
 }
 FORMS = {"10-K", "10-Q", "10-K/A", "10-Q/A"}
 COLUMNS = ["ticker", "concept", "tag", "prio", "start", "end", "val", "filed", "form", "fy", "fp", "accn"]

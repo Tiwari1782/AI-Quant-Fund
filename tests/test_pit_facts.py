@@ -55,3 +55,22 @@ def test_facts_from_json_parses_and_classifies():
     assert len(df) == 3                                            # the 8-K fact is excluded
     assert set(df.loc[df["concept"] == "assets", "period"]) == {"instant"}
     assert set(df.loc[df["concept"] == "net_income", "period"]) == {"Q", "FY"}
+
+
+def _obj(tags):
+    units = {t: {"units": {"USD": [{"start": "2020-01-01", "end": "2020-12-31", "val": v, "accn": "x",
+                                    "fy": 2020, "fp": "FY", "form": "10-K", "filed": "2021-02-01"}]}}
+             for t, v in tags.items()}
+    return {"facts": {"us-gaap": units}}
+
+
+def test_fallback_tags_map_to_the_concept():
+    df = facts_from_json("T", _obj({
+        "RevenuesNetOfInterestExpense": 1.0, "ProfitLoss": 2.0,
+        "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest": 3.0}))
+    assert set(df["concept"]) == {"revenue", "net_income", "equity"}
+
+
+def test_preferred_tag_wins_over_fallback_for_same_period():
+    df = facts_from_json("T", _obj({"NetIncomeLoss": 10.0, "ProfitLoss": 12.0}))
+    assert asof(df, "T", "net_income", "2021-03-01")["val"] == 10.0
