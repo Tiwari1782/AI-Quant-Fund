@@ -98,6 +98,14 @@
 - **Limitations:** cash earns 0% (to fix with FRED rates); single dominant crash (2020); whipsaw cost in 2020 and 2025 (slow re-entry).
 - **Status:** Accepted (trial count: 3 runs)
 
+## D-022 | 2026-12-20 (WRITTEN BEFORE RUNNING regime_hmm / run_regime_sizing)
+- **Design (fixed):** 3-state Gaussian HMM on equal-weight market return + log 10d vol, refit per walk-forward fold, filtered probabilities only. Exposure rules: regime = 1 - P(turbulent); vol target = 15%/EWMA vol (as before). Regime and vol-target scaling both tested at weekly rebalance (to separate the signal from the rebalance-frequency effect); monthly vol-target kept as the earlier benchmark.
+- **H1:** mean next-21d market vol in the "turbulent" state is >= 1.5x that in the "calm" state.
+- **H2:** "Regime weekly" cuts max drawdown vs "EW monthly" by >= 8 percentage points.
+- **H3:** "Regime weekly" has a higher 2020 calendar-year return than "VolTarget monthly" (it re-enters sooner after the crash).
+- **Rule:** no settings change after seeing results. A change = a new numbered trial, counted in the paper.
+- **Status:** Pre-registered
+
 
 ## Open questions
 - Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
