@@ -81,6 +81,17 @@
 - **Limitations:** daily close-to-close returns only (no intraday realised vol); overlapping labels make naive standard errors too small (use HAC/block bootstrap for formal tests); exp() back-transform uses Duan smearing.
 - **Status:** Accepted
 
+## D-019 | 2026-12-20
+- **Result (vol_v1_h21, MLflow):** OOS 2020-01-06 -> 2026-11-17. QLIKE: naive 0.558, EWMA 0.489, HAR 0.461, GBM 0.516. HAR best (-17% vs naive). GBM worst in 2020 (trees cannot extrapolate beyond the training vol range; fold 1 trained on a calm 2017-19) but best in 2024-26.
+- **Conclusion:** volatility is forecastable (R2 of log vol 0.38 vs return IC ~0.02). Default sizing forecast = HAR. Formal significance (DM test, HAC) pending.
+- **Status:** Accepted (trial count: 2 model runs)
+
+## D-020 | 2026-12-20
+- **Decision:** Risk-sizing experiment with pre-specified settings: inverse-vol weights from naive/HAR/GBM forecasts, and portfolio vol targeting (15% target, EWMA 0.94 on the equal-weight portfolio, cap 1.0, monthly). Fixed before results to avoid forking paths. Logged as MLflow experiment risk_sizing (trial count: 3 runs).
+- **Limitations:** long-only, no leverage; equal-weight portfolio vol used as the targeting proxy (no covariance model yet); all strategies start in cash until first month-end.
+- **Status:** Accepted
+
+
 ## Open questions
 - Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
 - News source; LLM provider; vector store; orchestrator (Prefect/Airflow/cron)
