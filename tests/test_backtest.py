@@ -44,3 +44,13 @@ def test_last_partial_fold_keeps_recent_days():
     splits = walk_forward_splits(2050, min_train=500, test_len=100, embargo=10)
     assert splits[-1][1][-1] == 2049         # the very last day is covered
     assert len(splits[-1][1]) == 50
+
+
+def test_cash_earns_interest(toy):
+    px, w = toy
+    cash_only = w.copy()
+    cash_only[:] = np.nan                                   # never invest
+    rf = pd.Series(2.52, index=px.index)                    # 2.52% / 252 = 0.0001 per day
+    res = run_backtest(px, cash_only, cost_bps=0, slippage_bps=0, rf_annual_pct=rf)
+    assert res["net_ret"].iloc[0] == pytest.approx(0.0)     # no previous-day rate on day 0
+    assert res["net_ret"].iloc[1:].tolist() == pytest.approx([0.0001] * 3)

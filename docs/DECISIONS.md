@@ -106,7 +106,19 @@
 - **Rule:** no settings change after seeing results. A change = a new numbered trial, counted in the paper.
 - **Status:** Pre-registered
 
+## D-023 | 2026-12-20  (scores D-022)
+- **H1 pass** (turbulent/calm next-21d vol = 2.2x), **H2 pass in letter** (MaxDD -23.5% vs -33.1%, but Sharpe 0.64 vs 0.95 and Calmar 0.33 vs 0.55: worse risk-adjusted), **H3 fail** (2020: -1.9% vs +4.9% for VolTarget monthly).
+- **Findings:** HMM flags Covid in 5 days (market -5.2%) but releases only on 2020-07-16 (market +43.6% off the trough); binary exposure (min 0.00) and 5.9x/yr turnover; whipsaw losses in 2022 and 2025; P(turb) rank-corr with next-21d vol 0.38 vs trailing vol 0.51; "turbulent" state vol drifts across refits (24%..60%).
+- **Conclusion:** as an exposure switch the 3-state vol HMM is dominated by simple vol targeting. Vol targeting (weekly) remains the default risk scaler. No post-hoc tuning of this design; variants count as new trials. Trial count: 5 logged runs.
+- **Status:** Accepted
+
 
 ## Open questions
 - Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
 - News source; LLM provider; vector store; orchestrator (Prefect/Airflow/cron)
+## D-024 | 2026-12-20 (WRITTEN BEFORE RUNNING the cash re-run)
+- **Decision:** Cash earns the previous day's 3-month T-bill rate in all reported results; Sharpe is reported on excess returns. 0%-cash numbers stay in the table for comparison.
+- **Prediction:** (a) vol-target strategies gain the most CAGR (they hold the most cash); (b) the ranking of strategies by excess Sharpe does not change; (c) VolTarget weekly keeps the best Calmar.
+- **Note:** fixes the limitation flagged in D-021; not a response to the regime results.
+- **Data source:** FRED direct download failed (HTTP 403, later a timeout) from this machine. Rates come from Yahoo ^IRX (13-week T-bill yield, annual %), recorded in the `source` column of data/raw/rf_dtb3.parquet. Same unit and use as FRED DTB3; limitation: not the official series, small definitional differences possible. Yearly averages look right (2021: 0.03, 2023: 5.05).
+- **Status:** Pre-registered
