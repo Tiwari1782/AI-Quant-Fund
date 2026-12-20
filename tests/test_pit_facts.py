@@ -1,0 +1,57 @@
+﻿"""Tests: point-in-time lookups must never use information that was not yet public."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from backend.app.data.pit_facts import COLUMNS, asof, facts_from_json
+
+
+@pytest.fixture
+def facts():
+    rows = [
+        ("T", "revenue", "Revenues", 0, "2019-01-01", "2019-12-31", 100.0, "2020-02-01", "10-K", 2019, "FY", "a1"),
+        ("T", "revenue", "Revenues", 0, "2019-01-01", "2019-12-31", 110.0, "2020-08-01", "10-K/A", 2019, "FY", "a2"),
+        ("T", "revenue", "Revenues", 0, "2020-01-01", "2020-12-31", 120.0, "2021-02-01", "10-K", 2020, "FY", "a3"),
+        ("T", "revenue", "SalesRevenueNet", 1, "2020-01-01", "2020-12-31", 999.0, "2021-02-01", "10-K", 2020, "FY", "a3"),
+    ]
+    df = pd.DataFrame(rows, columns=COLUMNS)
+    for c in ["start", "end", "filed"]:
+        df[c] = pd.to_datetime(df[c])
+    df["period"] = "FY"
+    return df
+
+
+def val(facts, date):
+    r = asof(facts, "T", "revenue", date)
+    return None if r is None else r["val"]
+
+
+def test_asof_respects_filing_dates_and_restatements(facts):
+    assert val(facts, "2020-01-31") is None      # FY2019 not filed yet
+    assert val(facts, "2020-02-01") is None      # filed that day: usable only from the NEXT day (D-028)
+    assert val(facts, "2020-02-02") == 100.0
+    assert val(facts, "2020-03-01") == 100.0     # restatement (110) not public yet
+    assert val(facts, "2020-09-01") == 110.0     # now public
+    assert val(facts, "2021-02-01") == 110.0     # FY2020 filed that very day: not yet usable
+    assert val(facts, "2021-02-02") == 120.0     # and the preferred tag beats the 999 duplicate
+
+
+def test_asof_never_returns_a_future_filing(facts):
+    for d in pd.date_range("2019-06-01", "2022-06-01", periods=200):
+        r = asof(facts, "T", "revenue", d)
+        assert r is None or r["filed"] < d
+
+
+def test_facts_from_json_parses_and_classifies():
+    obj = {"facts": {"us-gaap": {
+        "Assets": {"units": {"USD": [
+            {"end": "2020-12-31", "val": 5.0, "accn": "x", "fy": 2020, "fp": "FY", "form": "10-K", "filed": "2021-02-01"},
+            {"end": "2020-12-31", "val": 6.0, "accn": "y", "fy": 2020, "fp": "FY", "form": "8-K", "filed": "2021-02-02"}]}},
+        "NetIncomeLoss": {"units": {"USD": [
+            {"start": "2020-01-01", "end": "2020-03-31", "val": 1.0, "accn": "z", "fy": 2020, "fp": "Q1", "form": "10-Q", "filed": "2020-05-01"},
+            {"start": "2020-01-01", "end": "2020-12-31", "val": 4.0, "accn": "x", "fy": 2020, "fp": "FY", "form": "10-K", "filed": "2021-02-01"}]}},
+    }}}
+    df = facts_from_json("T", obj)
+    assert len(df) == 3                                            # the 8-K fact is excluded
+    assert set(df.loc[df["concept"] == "assets", "period"]) == {"instant"}
+    assert set(df.loc[df["concept"] == "net_income", "period"]) == {"Q", "FY"}

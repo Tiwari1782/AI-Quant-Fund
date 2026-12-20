@@ -144,3 +144,9 @@
 - **Decision:** default vol forecast = HAR or GARCH (no clear winner; formal Diebold-Mariano/HAC test pending). A blend would be a new pre-registered trial.
 - **Trial count:** 6 trials (gbm_v1, vol_v1, sizing_v1, hmm_v1, regime_sizing_v1, garch_v1); 7 MLflow runs including the cash_fix measurement correction.
 - **Status:** Accepted
+
+## D-028 | 2026-12-20
+- **Decision:** Fundamentals come from SEC EDGAR "company facts" (XBRL), stored raw and untouched in data/raw/edgar/companyfacts/. A point-in-time table (data/processed/fundamentals_pit.parquet) keeps every fact with its period end and EDGAR filing date. Usable only on trading days strictly AFTER the filing date; at each date use the latest value already public (restatement-aware); tag priority lists map company-specific XBRL tags to one concept.
+- **Why:** period end is not availability; restatements and tag changes create hidden lookahead. Tested in tests/test_pit_facts.py.
+- **Limitations:** only 10-K/10-Q (and amendments) in USD or USD/share; Q4 standalone flows are not reported (derive as FY minus Q1-Q3 later); banks/insurers need concept-specific handling; our SEC User-Agent is set via environment variable, never committed.
+- **Status:** Accepted
