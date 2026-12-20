@@ -27,9 +27,16 @@ def load_wide():
     volume = df.pivot(index="date", columns="ticker", values="volume").sort_index()
     return px, volume
 
+def clean_volume(volume, min_frac=0.05, window=21):
+    """Flag vendor glitches: a day below 5% of the trailing median (past data only)
+    is replaced by the previous day's volume. Raw data on disk is never changed."""
+    med = volume.rolling(window, min_periods=10).median().shift(1)
+    bad = volume < min_frac * med
+    return volume.mask(bad).ffill(), bad
 
 def compute_features(px, volume):
     """Every feature at row t uses ONLY data up to and including day t."""
+    volume, _ = clean_volume(volume)
     lr = np.log(px).diff()  # daily log return
     return {
         "ret_1d": lr,
@@ -63,6 +70,10 @@ def to_long(wide, name):
 
 def main():
     px, volume = load_wide()
+    _, bad = clean_volume(volume)
+    flagged = bad.stack()
+    flagged = flagged[flagged]
+    print("Volume glitches flagged:", len(flagged), [(str(d.date()), t) for d, t in flagged.index])
     feats = compute_features(px, volume)
     targs = compute_targets(px)
 

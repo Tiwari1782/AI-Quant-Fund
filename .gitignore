@@ -16,3 +16,4 @@ frontend/build/
 frontend/dist/
 .DS_Store
 .vscode/
+mlflow.db

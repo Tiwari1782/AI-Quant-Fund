@@ -66,6 +66,21 @@
 ## Results log (see docs/RESULTS_LOG.md)
 - Baselines 2017-2026, 10 bps cost: EW buy-and-hold Sharpe 0.99, EW monthly 1.06, Momentum top-10 0.95. Differences are within noise (SE of Sharpe ~0.4 over 10 years).
 
+## D-014 (update) | 2026-12-19
+- **Status:** Resolved. BRK-B volume glitch (2021-03-16/17) confirmed volume-only; prices normal. Rule: volume < 5% of trailing 21-day median (past-only) is replaced by the prior day's volume, inside compute_features, covered by the truncation test. Raw data unchanged.
+
+## D-015 | 2026-12-19
+- **Decision:** First ML model = gradient-boosted trees (LightGBM, sklearn fallback) predicting the cross-sectional RANK of the 5-day forward return from cross-sectionally ranked features. Fixed conservative hyperparameters (no tuning on test folds). Primary metric: daily rank IC with non-overlapping t-stat; secondary: backtest net of costs on the same out-of-sample window as baselines.
+- **Why:** Ranks neutralise fat tails (EDA) and market-wide moves; IC measures signal quality independent of portfolio construction.
+- **Limitation:** Rank features discard absolute volatility/regime level (the regime model will supply this).
+- **Status:** Accepted
+
+## D-018 | 2026-12-20
+- **Decision:** Volatility forecaster targets realised vol over days t+2..t+22 (H=21), loss = QLIKE, models = naive 21d, EWMA (0.94), HAR (5/21/63d, pooled OLS on log vol), GBM (HAR + market vol, |ret|, 21d return). Walk-forward uses embargo = 25 days (label horizon 21 + 1 delay + margin) instead of 10.
+- **Rule:** embargo is set per model from its label horizon (amends D-012).
+- **Limitations:** daily close-to-close returns only (no intraday realised vol); overlapping labels make naive standard errors too small (use HAC/block bootstrap for formal tests); exp() back-transform uses Duan smearing.
+- **Status:** Accepted
+
 ## Open questions
 - Universe: top 50 vs 100; fixed-at-start-date to limit survivorship bias?
 - News source; LLM provider; vector store; orchestrator (Prefect/Airflow/cron)

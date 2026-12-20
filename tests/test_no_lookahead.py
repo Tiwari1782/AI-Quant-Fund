@@ -33,3 +33,13 @@ def test_detector_catches_a_leaky_feature(data):
     with pytest.raises(AssertionError):
         assert_frame_equal(leaky(px).loc[:cut_date], leaky(px.loc[:cut_date]),
                            check_exact=False)
+
+
+from backend.app.data.build_features import clean_volume
+
+
+def test_volume_glitch_is_cleaned(data):
+    px, volume = data
+    cleaned, bad = clean_volume(volume)
+    assert bool(bad.loc["2021-03-16", "BRK-B"])
+    assert cleaned.loc["2021-03-16", "BRK-B"] > 1_000_000
