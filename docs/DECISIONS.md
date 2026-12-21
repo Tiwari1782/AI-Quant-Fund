@@ -170,3 +170,18 @@
 - **Decision (single definition):** for equity and net_income keep ONE tag per company for its whole history: most annual period-ends since 2015, ties go to the priority order. Revenue tags are renames of the same quantity and may chain, if the overlap check passes. Tag choice is by accounting meaning and coverage only, never by predictive value.
 - **Predictions (to score):** (P1) XOM fully covered after the fix (50 of 50). (P2) XOM FY2019 net income about +14 billion and FY2020 about -22 billion (public reporting, from my recollection). (P3) WFC Revenues and RevenuesNetOfInterestExpense agree within 1% on shared year-ends. (P4) Coverage stays 50 of 50 after the single-definition rule, and AVGO and QCOM switch to the total-equity tag.
 - **Status:** Pre-registered
+
+## D-031 | 2026-12-21  (scores D-030)
+- **P1 held** (50 of 50 covered), **P2 held** (XOM +14.34B FY2019, -22.44B FY2020, via predecessor registrant), **P4 held** (AVGO and QCOM equity -> total equity; also BA, DIS, LIN equity and AVGO net income -> ProfitLoss). **P3 pending** (WFC tag overlap) and the NKE equity oddity remain open until inspect_tags output is reviewed. Tests: 25 passed. Facts after the single-definition rule: 69,901.
+- **Status:** Accepted
+
+## D-032 | 2026-12-21 (WRITTEN BEFORE running fund_features or fund_forecaster)
+- **Design (fixed):** five annual ratios (net_margin, roe, roa, leverage, rev_growth) built inside each 10-K (same fiscal year for numerator and denominator; roe and leverage need equity > 0; growth uses the prior-year revenue in the same filing). Point-in-time: a day uses the newest 10-K filed strictly before it; amendments of older years are ignored. Model A = gbm_v1 (price features only), model B = A plus the five fundamentals (cross-sectionally ranked per day). Same target (5-day forward return rank), folds, embargo (10 days), fixed hyperparameters and rows. Test: daily rank IC, paired difference B - A, t-stat on non-overlapping days (every 5th).
+- **H6:** the paired mean-IC difference (B - A) has |t| < 2 (fundamentals do not significantly change a weekly return forecaster).
+- **H7:** no single fundamental feature has |t| >= 2.6 for its own daily IC (Bonferroni threshold for five features).
+- **H8 (reproducibility):** model A reproduces gbm_v1's mean IC (0.0169) within 0.001.
+- **P5:** AAPL net_margin on 2020-06-30 is between 0.20 and 0.22 (FY2019: about 55.3B profit on about 260B revenue); NVDA net_margin on 2020-06-30 is between 0.24 and 0.27.
+- **P6:** from 2018 onward, net_margin and roa are non-null on >= 95% of rows, roe and leverage on >= 85% (a few companies have negative equity).
+- **Limitations (accepted before results):** annual (stale) data, no valuation features, no sector adjustment, parent-vs-total equity mismatch.
+- **Rule:** no settings changes after seeing results; variants count as new trials. This adds trial 7 (fund_v1); the earlier six runs are gbm_v1, vol_v1, sizing_v1, hmm_v1, regime_sizing_v1 and garch_v1.
+- **Status:** Pre-registered
